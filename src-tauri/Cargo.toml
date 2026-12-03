@@ -1,0 +1,51 @@
+[package]
+name = "lightpaste"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+
+[lib]
+name = "lightpaste_lib"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+default = []
+desktop-smoke = ["desktop"]
+production = ["desktop", "tauri/custom-protocol"]
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-global-shortcut", "dep:tauri-plugin-single-instance", "dep:arboard", "dep:window-vibrancy"]
+
+[dependencies]
+aes-gcm = "0.10"
+rand = "0.8"
+zeroize = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+sha2 = "0.10"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
+libc = "0.2"
+tauri = { version = "2", optional = true, features = ["tray-icon"] }
+tauri-plugin-global-shortcut = { version = "2", optional = true }
+tauri-plugin-single-instance = { version = "2", optional = true }
+arboard = { version = "3", optional = true }
+window-vibrancy = {version="0.8",optional=true}
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange", "Win32_System_Threading", "Win32_Security"] }
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true , features = [] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "lightpaste"
+path = "src/main.rs"
+required-features = ["desktop"]

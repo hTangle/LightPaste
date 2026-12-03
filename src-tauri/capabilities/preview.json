@@ -1,0 +1,1 @@
+{"identifier":"image-preview-window","description":"Local read-only image preview and copy actions","windows":["preview-*"],"permissions":["core:default","core:window:allow-close"]}

@@ -1,0 +1,15 @@
+import {Type,Star,Clipboard,MoreHorizontal,Eye,Tag as TagIcon} from 'lucide-react';
+import type {ClipItem,Tag} from '../lib/types';
+import {Thumbnail} from './Thumbnail';
+export function relativeTime(time:number){const d=Math.max(0,Date.now()-time);if(d<60000)return '刚刚';if(d<3600000)return `${Math.floor(d/60000)} 分钟前`;if(d<86400000)return `${Math.floor(d/3600000)} 小时前`;return new Date(time).toLocaleDateString('zh-CN',{month:'short',day:'numeric'});}
+export function HistoryList({items,tags,selected,onSelect,onFavorite,onActivate,emptySearch,thumbnail,onMenu,onTag,onEditTags,onPreview}:{items:ClipItem[];tags:Tag[];selected:string|null;onSelect:(id:string)=>void;onFavorite:(c:ClipItem)=>void;onActivate:(id:string)=>void;emptySearch:boolean;thumbnail:(id:string)=>Promise<string|null>;onMenu:(id:string)=>void;onTag:(id:string)=>void;onEditTags:(id:string)=>void;onPreview:(id:string)=>void}){
+ if(!items.length)return <div className="empty-state"><Clipboard size={30} strokeWidth={1.2}/><h2>{emptySearch?'没有找到匹配内容':'复制一下，留住灵感'}</h2><p>{emptySearch?'换个关键词，或移除筛选条件':'文本和图片会自动记录在这里'}</p></div>;
+ return <div className="history-list" role="listbox" aria-label="剪贴板历史">{items.map(item=><div id={`clip-${item.id}`} key={item.id} className={`history-item ${selected===item.id?'selected':''}`} role="option" aria-selected={selected===item.id} tabIndex={-1} onClick={()=>onSelect(item.id)} onDoubleClick={()=>onActivate(item.id)} onContextMenu={e=>{e.preventDefault();onMenu(item.id);}}>
+  <div className="type-icon">{item.kind==='image'?<button className="thumbnail-button" aria-label={`查看${item.title}大图`} title="点击查看大图" onDoubleClick={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onPreview(item.id);}}><Thumbnail id={item.id} load={thumbnail}/></button>:<Type size={20} strokeWidth={1.4}/>}</div>
+  <div className="item-body"><div className="item-heading"><span>{item.title||'未命名内容'}</span></div><div className="item-subtitle"><p>{item.kind==='image'?`图片 · ${item.width} × ${item.height}`:item.preview}</p></div>{item.tag_ids.length>0&&<div className="item-tags">{item.tag_ids.map(id=>tags.find(t=>t.id===id)).filter(Boolean).map(t=><button className="tag-chip" aria-label={`按标签${t!.name}筛选`} key={t!.id} onDoubleClick={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onTag(t!.id);}}>#{t!.name}</button>)}</div>}</div>
+  <time>{relativeTime(item.copied_at)}</time>{item.favorite&&<Star className="saved-star" size={12} fill="currentColor"/>}
+  {item.kind==='image'&&<button className="row-preview-button icon-button" aria-label={`预览图片${item.title}`} title="查看大图，不复制" onDoubleClick={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onPreview(item.id);}}><Eye size={16}/></button>}
+  <button className="row-tag-button icon-button" aria-label={`给${item.title}打标签`} title="添加或编辑标签" onDoubleClick={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onEditTags(item.id);}}><TagIcon size={15}/></button>
+  <button className="row-menu icon-button" aria-label={`操作${item.title}`} title="更多操作" onClick={e=>{e.stopPropagation();onMenu(item.id);}}><MoreHorizontal size={17}/></button>
+ </div>)}</div>;
+}
