@@ -139,8 +139,6 @@ Windows：`npm run tauri build -- --bundles nsis`。
 
 **Built with Tauri · React · Rust**
 
-参考 [PasteNow](https://pastenow.app/) 与 [GoPaste](https://github.com/GoPaste/GoPaste) 的产品理念，代码独立实现，未复制其品牌素材。
-
 [反馈问题](https://github.com/hTangle/LightPaste/issues) · [查看源码](https://github.com/hTangle/LightPaste)
 
 </div>
