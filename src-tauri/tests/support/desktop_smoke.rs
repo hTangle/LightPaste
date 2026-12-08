@@ -118,7 +118,20 @@ pub fn start(app: &tauri::AppHandle) {
                     size.width > 640 && size.height > 420,
                     "preview not larger than search panel"
                 );
+                anyhow::ensure!(
+                    handle.get_webview_window("main").unwrap().is_visible()?,
+                    "main hidden while preview open"
+                );
                 preview.close()?;
+                std::thread::sleep(std::time::Duration::from_millis(250));
+                anyhow::ensure!(
+                    handle.get_webview_window("main").unwrap().is_visible()?,
+                    "main not restored after preview close"
+                );
+                anyhow::ensure!(
+                    !state.preview_open.load(Ordering::Acquire),
+                    "preview state not cleared"
+                );
             }
             let _ = handle.emit("history-changed", ());
             let window = handle.get_webview_window("main").unwrap();

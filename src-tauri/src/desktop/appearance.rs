@@ -1,6 +1,9 @@
 pub fn should_hide(focused: bool, interacting: bool) -> bool {
     !focused && !interacting
 }
+pub fn should_hide_with_preview(focused: bool, interacting: bool, preview_open: bool) -> bool {
+    should_hide(focused, interacting) && !preview_open
+}
 #[cfg(feature = "desktop")]
 pub fn apply(window: &tauri::WebviewWindow) -> bool {
     #[cfg(target_os = "macos")]

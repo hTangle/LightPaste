@@ -7,6 +7,7 @@ pub struct AppState {
     pub store: Mutex<Option<HistoryStore>>,
     pub monitor: Mutex<Option<ClipboardMonitor<SystemClipboard>>>,
     pub interacting: AtomicBool,
+    pub preview_open: AtomicBool,
     pub material: AtomicBool,
     pub paused: AtomicBool,
     pub stopping: AtomicBool,

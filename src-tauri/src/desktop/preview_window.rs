@@ -10,6 +10,10 @@ pub fn open(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     // ID is validated against existing history by caller and must be a UUID.
     uuid::Uuid::parse_str(id).map_err(|_| "无效条目 ID")?;
     let label = format!("preview-{id}");
+    // Set before focusing/building: main's focus-loss event may arrive first.
+    app.state::<crate::state::AppState>()
+        .preview_open
+        .store(true, std::sync::atomic::Ordering::Release);
     if let Some(window) = app.get_webview_window(&label) {
         window.show().map_err(|e| e.to_string())?;
         window.set_focus().map_err(|e| e.to_string())?;
@@ -44,6 +48,11 @@ pub fn open(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     .resizable(true)
     .center()
     .build()
-    .map_err(|e| e.to_string())?;
+    .map_err(|e| {
+        app.state::<crate::state::AppState>()
+            .preview_open
+            .store(false, std::sync::atomic::Ordering::Release);
+        e.to_string()
+    })?;
     Ok(())
 }

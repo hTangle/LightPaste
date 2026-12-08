@@ -50,6 +50,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .is_some_and(|w| super::appearance::apply(&w));
     app.manage(AppState {
         interacting: AtomicBool::new(false),
+        preview_open: AtomicBool::new(false),
         material: AtomicBool::new(material),
         store: Mutex::new(store),
         monitor: Mutex::new(monitor),
@@ -183,14 +184,35 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(setup)
         .on_window_event(|window, event| {
+            if window.label().starts_with("preview-") {
+                if matches!(event, tauri::WindowEvent::Destroyed) {
+                    let app = window.app_handle().clone();
+                    // Replacing a preview must not return focus to main between previews.
+                    if !app
+                        .webview_windows()
+                        .keys()
+                        .any(|label| label.starts_with("preview-") && label != window.label())
+                    {
+                        app.state::<AppState>()
+                            .preview_open
+                            .store(false, Ordering::Release);
+                        if let Some(main) = app.get_webview_window("main") {
+                            let _ = main.show();
+                            let _ = main.set_focus();
+                        }
+                    }
+                }
+                return;
+            }
             if window.label() != "main" {
                 return;
             }
             if let tauri::WindowEvent::Focused(focused) = event {
                 let state = window.state::<AppState>();
-                if super::appearance::should_hide(
+                if super::appearance::should_hide_with_preview(
                     *focused,
                     state.interacting.load(Ordering::Relaxed),
+                    state.preview_open.load(Ordering::Acquire),
                 ) {
                     let _ = window.hide();
                 }
